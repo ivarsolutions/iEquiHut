@@ -1,112 +1,138 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { SectionList, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import Header from '../header';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
 
-export default function TabTwoScreen() {
+
+
+export default function ExploreScreen() {
+
+  const MOCK_DAILY = [
+  {
+    date: '2025-10-22',
+    opinion: '1' as Opinion,
+    data: [
+      { id: '1', text: 'SPY momentum strong; watching NVDA breakout.' },
+      { id: '2', text: 'Trimmed TSLA; added to SMCI on dip.' },
+    ],
+  },
+  {
+    date: '2025-10-23',
+    opinion: '0' as Opinion,
+    data: [{ id: '1', text: `US futures and indexes are in Sideways day.
+      Waiting on earnings and US government shutdown progress.` }],
+  },
+  {
+    date: '2025-10-24',
+    opinion: '-1' as Opinion,
+    data: [{ id: '1', text: 
+      `US futures and indexes are nagative ; impact on earnings and international issues.` }],
+  },
+
+];
+  const { width } = useWindowDimensions();
+  const [data, setData] = useState(MOCK_DAILY);
+  const [loading, setLoading] = useState(true);
+  const formatDate = (iso: string) => {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+};
+type Opinion = '1' | '-1' | '0';
+const OpinionPill = ({ opinion }: { opinion: Opinion }) => {
+  const map = {
+    '1' : { bg: '#DCFCE7', fg: '#166534', emoji: '🚀' },
+    '-1': { bg: '#FEE2E2', fg: '#991B1B', emoji: '🐻' },
+    '0' : { bg: '#E5E7EB', fg: '#374151', emoji: '⚖️' },
+  }[opinion];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <View style={[styles.pill, { backgroundColor: map.bg }]}>
+      <Text style={[styles.pillText, { color: map.fg }]}>{map.emoji} {opinion}</Text>
+    </View>
+  );
+};
+    useEffect(() => {
+      const fetchData = async () => {
+        try {
+          const response = await fetch('https://qxvrte2zke.execute-api.us-east-1.amazonaws.com/test/daily'); 
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          const result = await response.json();
+          setData(result);
+        } finally {
+          setLoading(false);
+        }
+      };
+  
+      //fetchData();
+    }, []);
+
+  /*  <RenderHtml
+      contentWidth={width}
+      source={item.data}
+      customHTMLElementModels={customHTMLElementModels}
+    />  */
+     const renderItem = ({ item}:any) =>
+     (<Text style={styles.content}>{item.data}</Text>);
+     
+
+  return (
+    <SafeAreaProvider>
+       <SafeAreaView >
+         <Header/>     
+      <SectionList
+      sections={data.map(s => ({ title: s.date, opinion: s.opinion, data: s.data }))}
+      keyExtractor={(item) => item.id}
+      stickySectionHeadersEnabled
+      renderSectionHeader={({ section }) => (
+        <View style={styles.header}>
+          <Text style={styles.headerDate}>{formatDate(section.title)}</Text>
+          <OpinionPill opinion={section.opinion as Opinion} />
+        </View>
+      )}
+      renderItem={({ item }) => (
+        <View style={styles.row}>
+          <Text style={styles.rowText}>• {item.text}</Text>
+        </View>
+      )}
+      SectionSeparatorComponent={() => <View style={{ height: 8 }} />}
+      ItemSeparatorComponent={() => <View style={{ height: 6 }} />}
+      contentContainerStyle={{ padding: 12 }}
+    />
+    </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
   headerImage: {
     color: '#808080',
-    bottom: -90,
-    left: -35,
     position: 'absolute',
   },
+  sep: { height: 12 },
   titleContainer: {
     flexDirection: 'row',
     gap: 8,
   },
+  listContent: { padding: 12, paddingBottom: 24 },
+  content : {fontSize: 14, fontWeight: "700", marginBottom: 6},
+  logo: { flexShrink: 1,  paddingRight: 12, width: 96, height: 96 , top: 30,
+    left: 35},
+  header: {
+    backgroundColor: '#FFFFFF',
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E5E7EB',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerDate: { fontSize: 16, fontWeight: '700', color: '#111827' },
+  pill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 9999 },
+  pillText: { fontSize: 12, fontWeight: '700' },
+  row: { backgroundColor: '#F9FAFB', padding: 10, borderRadius: 10 },
+  rowText: { fontSize: 14, color: '#374151' }  
 });
